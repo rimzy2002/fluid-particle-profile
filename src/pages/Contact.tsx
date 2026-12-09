@@ -19,9 +19,13 @@ const Contact = () => {
     message: ""
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [showEmailFallback, setShowEmailFallback] = useState(false);
+  const emailDraftHref = `mailto:rimzy2002rr@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`)}`;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setShowEmailFallback(false);
     try {
       await emailjs.send('service_fdzng2l', 'template_fd9q1t8', {
         from_name: formData.name,
@@ -52,9 +56,10 @@ const Contact = () => {
       });
     } catch (error) {
       console.error('EmailJS error:', error);
+      setShowEmailFallback(true);
       toast({
-        title: "Failed to send message",
-        description: "Please try again or contact me directly via email.",
+        title: "Message not sent",
+        description: "Automatic delivery is unavailable. Use the email button below to send your message directly.",
         variant: "destructive"
       });
     } finally {
@@ -134,6 +139,18 @@ const Contact = () => {
                     <Send className="mr-2 h-5 w-5" />
                     {isLoading ? "Sending..." : "Send Message"}
                   </Button>
+
+                  {showEmailFallback && <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-center">
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Your message is still here. Send it directly from your email app instead.
+                    </p>
+                    <Button asChild variant="outline" className="w-full">
+                      <a href={emailDraftHref}>
+                        <Mail className="mr-2 h-4 w-4" />
+                        Open Email App
+                      </a>
+                    </Button>
+                  </div>}
                 </form>
               </Card>
             </motion.div>
